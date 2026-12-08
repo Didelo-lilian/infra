@@ -8,7 +8,7 @@ name: athlete-panel
 # in a pull request of its own (dependabot.yml). The image runs as `node` (1000); a user of its own owns the secrets, so
 # that nothing on the host with the id 1000 can read them.
 x-app: &app
-  image: ghcr.io/bidulelabs/athlete-panel:v0.3.0@sha256:0160ff73e801d7a3e719558e44bfd1a4caf80e3b471fea50d4c06157105c7f0b
+  image: ghcr.io/bidulelabs/athlete-panel:v0.9.0@sha256:e732f0a1573ae9d3783a80a077472917386d917e1ed86b212ae2128f3da8e4cc
   restart: unless-stopped
   user: "10010:10010"
   # Nothing is written outside /tmp, the Next.js cache and the backup directory.
@@ -127,6 +127,8 @@ services:
 
   worker:
     <<: *app
+    # Reaps the processes its health check leaves behind: without it they pile up until the worker is restarted.
+    init: true
     command: [sh, /opt/athlete/env.sh, runtime, node, dist/worker/index.js]
     stop_grace_period: 40s
     secrets: [app_db_password, encryption_key]
@@ -242,10 +244,12 @@ services:
       traefik.http.routers.athlete.rule: Host(`athlete.didelo.fr`)
       traefik.http.routers.athlete.middlewares: athlete-headers
       # The policy of the app's own Caddyfile. The page needs inline scripts and styles of Next.js, and it opens
-      # nothing but its own origin. This header replaces any Content-Security-Policy the app sends.
+      # nothing but its own origin and the image tiles of the race map (data.geopf.fr). This header replaces any
+      # Content-Security-Policy the app sends.
       traefik.http.middlewares.athlete-headers.headers.contentsecuritypolicy: >-
-        default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none';
-        base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+        default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';
+        img-src 'self' https://data.geopf.fr; object-src 'none'; base-uri 'self'; form-action 'self';
+        frame-ancestors 'none'
       # Caddy adds `Via: 1.1 Caddy` to what the app answers: an empty value removes it, as the edge does for `Server`.
       traefik.http.middlewares.athlete-headers.headers.customresponseheaders.Via: ""
       # The login, which the app already limits per address: a stricter one at the edge, as for the game's sign-in
