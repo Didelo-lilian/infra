@@ -34,7 +34,7 @@ The agent talks to the app through the app's CLI, which runs where the agent run
 pnpm agent connect --url https://athlete.didelo.fr
 ```
 
-Without `--url` the CLI targets `http://127.0.0.1:3000`. It prints a code and a link: open the link, sign in as the owner, type the code and choose what the agent may read and propose. The CLI stores its credential on the laptop, and the owner reviews and applies every proposal in the app (**Agent workspace**). Access lasts a week by default. `owner recover` ends it.
+Without `--url` the CLI targets `http://127.0.0.1:3000`. It prints a code and a link: open the link, sign in as the owner, type the code and choose what the agent may read and propose. The CLI stores its credential on the laptop, and the owner reviews and applies every proposal in the app (**Agent workspace**). Access lasts a week by default. Recovering the owner password (First start) ends it.
 
 Strava is not an integration of the app. Zwift is a file export (**Cycling ZWO export**), a personal plugin that is off in the published image: turning it on means building an image of your own.
 
@@ -100,7 +100,7 @@ Dependabot opens a pull request that bumps the tag **and** the digest of `ghcr.i
 4. Merge, then approve the **Server** run. Ansible starts the database, runs the migration service on the new image, then recreates the app, the worker and the backup service. The old web app and worker serve until then, so a migration that is not backward compatible may fail a request or two.
 5. `docker compose ps`, then the site, then `restore-test` again. Sign in again if the release says so.
 
-An agent connected through the CLI needs a checkout of the **same version** as the server (next section).
+An agent connected through the CLI needs a checkout of the **same version** as the server (see Connect an agent).
 
 The database image (PostgreSQL 17) only takes minor and patch updates: a new major cannot read the old data directory, and Dependabot ignores it.
 
