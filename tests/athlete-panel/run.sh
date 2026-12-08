@@ -116,7 +116,7 @@ check "the health route answers through Traefik and Caddy" "$([[ "$body" == '{"s
 
 headers=$(from 172.30.45.12 -I "${host[@]}" "$edge/login" | tr -d '\r')
 csp=$(sed -n 's/^[Cc]ontent-[Ss]ecurity-[Pp]olicy: //p' <<<"$headers")
-check "the page carries the policy of the app" "$([[ "$csp" == *"script-src 'self' 'unsafe-inline'"* && "$csp" == *"frame-ancestors 'none'"* ]] && echo 0 || echo 1)"
+check "the page carries the policy of the app" "$([[ "$csp" == *"script-src 'self' 'unsafe-inline'"* && "$csp" == *"img-src 'self' https://data.geopf.fr;"* && "$csp" == *"frame-ancestors 'none'"* ]] && echo 0 || echo 1)"
 check "the page does not say that Caddy served it" "$(grep -qi '^via:' <<<"$headers" && echo 1 || echo 0)"
 
 # The owner of this throwaway database has a password of the test's own.
