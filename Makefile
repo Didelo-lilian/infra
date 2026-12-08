@@ -40,7 +40,7 @@ test-athlete-panel:
 	./tests/athlete-panel/run.sh
 
 check-scripts:
-	$(DOCKER) koalaman/shellcheck:v0.11.0 scripts/deploy-app tests/deploy-app/run.sh tests/semaphore-edge/run.sh tests/crowdsec-waf/run.sh tests/athlete-panel/run.sh stacks/athlete-panel/bin/env.sh stacks/athlete-panel/bin/restore-test.sh
+	$(DOCKER) koalaman/shellcheck:v0.11.0 scripts/deploy-app tests/deploy-app/run.sh tests/semaphore-edge/run.sh tests/crowdsec-waf/run.sh tests/athlete-panel/run.sh stacks/athlete-panel/bin/env.sh stacks/athlete-panel/bin/restore-test.sh stacks/athlete-panel/bin/rehearse-upgrade.sh
 
 check: check-monitoring check-secrets check-scripts
 	$(TF) fmt -check -recursive

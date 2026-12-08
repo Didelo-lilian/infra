@@ -26,6 +26,18 @@ Forgot it? The same command with `recover` instead of `bootstrap` sets a new one
 
 Then open `https://athlete.didelo.fr`, sign in, and connect Garmin in the app: its key is sent to the app and encrypted with `ENCRYPTION_KEY` there.
 
+## Connect an agent
+
+The agent talks to the app through the app's CLI, which runs where the agent runs (the laptop), not on the server. The CLI and the server must be the same version: a CLI that is newer or older than the server fails with an incompatible response. From a checkout of [athlete-panel](https://github.com/bidulelabs/athlete-panel) on the tag the server runs (`docker compose ps` shows it), after `pnpm install`:
+
+```bash
+pnpm agent connect --url https://athlete.didelo.fr
+```
+
+Without `--url` the CLI targets `http://127.0.0.1:3000`. It prints a code and a link: open the link, sign in as the owner, type the code and choose what the agent may read and propose. The CLI stores its credential on the laptop, and the owner reviews and applies every proposal in the app (**Agent workspace**). Access lasts a week by default. `owner recover` ends it.
+
+Strava is not an integration of the app. Zwift is a file export (**Cycling ZWO export**), a personal plugin that is off in the published image: turning it on means building an image of your own.
+
 ## Keep the two keys somewhere else
 
 A backup cannot bring back `ENCRYPTION_KEY` (the Garmin key has to be entered again without it) and nothing opens the archives without the backup key. Put both in the password manager, from the laptop, in a checkout of `infra`, without printing them:
@@ -77,10 +89,18 @@ A restore **onto the live database** is not scripted: it replaces the data. Stop
 
 Dependabot opens a pull request that bumps the tag **and** the digest of `ghcr.io/bidulelabs/athlete-panel` in `stacks/athlete-panel/compose.yaml`. An update runs migrations on the owner's data, so:
 
-1. Read the release notes of the new version, and its migrations.
+1. Read the release notes of every version in between: the **Upgrade steps** and the migrations. A release that changes the app's own `compose.yml` or `Caddyfile` (an `init: true` on the worker, a Content-Security-Policy source) changes this stack too.
 2. Take a backup (above) and check it restores with `restore-test`.
-3. Merge, then approve the **Server** run. Ansible starts the database, runs the migration service on the new image, then recreates the app, the worker and the backup service. The old web app and worker serve until then, so a migration that is not backward compatible may fail a request or two.
-4. `docker compose ps`, then the site, then `restore-test` again.
+3. Rehearse the migrations on a copy of the live data. It restores that backup into a scratch database with the running image, migrates the copy with the new one, checks the schema and drops the copy; the live database is not touched:
+
+   ```bash
+   sudo sh bin/rehearse-upgrade.sh ghcr.io/bidulelabs/athlete-panel:vX.Y.Z@sha256:...
+   ```
+
+4. Merge, then approve the **Server** run. Ansible starts the database, runs the migration service on the new image, then recreates the app, the worker and the backup service. The old web app and worker serve until then, so a migration that is not backward compatible may fail a request or two.
+5. `docker compose ps`, then the site, then `restore-test` again. Sign in again if the release says so.
+
+An agent connected through the CLI needs a checkout of the **same version** as the server (next section).
 
 The database image (PostgreSQL 17) only takes minor and patch updates: a new major cannot read the old data directory, and Dependabot ignores it.
 
