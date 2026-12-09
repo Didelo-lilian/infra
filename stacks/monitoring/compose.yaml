@@ -26,7 +26,7 @@ services:
 
   blackbox:
     <<: *hardened
-    image: prom/blackbox-exporter:v0.29.1
+    image: prom/blackbox-exporter:v0.30.0
     command: [--config.file=/config/blackbox.yml]
     volumes:
       - ./blackbox:/config:ro
@@ -37,7 +37,7 @@ services:
 
   node-exporter:
     <<: *hardened
-    image: prom/node-exporter:v1.12.1
+    image: prom/node-exporter:v1.13.1
     command: [--path.rootfs=/host]
     # shortcut: not on the host network, so no per-interface network metrics, upgrade if they are needed.
     pid: host
@@ -66,7 +66,7 @@ services:
 
   alertmanager:
     <<: *hardened
-    image: prom/alertmanager:v0.35.0
+    image: prom/alertmanager:v0.35.1
     command:
       - --config.file=/etc/alertmanager/alertmanager.yml
       - --storage.path=/alertmanager
@@ -86,7 +86,7 @@ services:
   # which creates that public dashboard through the API, Grafana cannot provision it from a file.
   grafana:
     <<: *hardened
-    image: grafana/grafana:13.3.1
+    image: grafana/grafana:13.3.2
     ports:
       - 127.0.0.1:3000:3000
     environment:
