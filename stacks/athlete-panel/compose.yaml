@@ -8,7 +8,7 @@ name: athlete-panel
 # in a pull request of its own (dependabot.yml). The image runs as `node` (1000); a user of its own owns the secrets, so
 # that nothing on the host with the id 1000 can read them.
 x-app: &app
-  image: ghcr.io/bidulelabs/athlete-panel:v0.9.0@sha256:e732f0a1573ae9d3783a80a077472917386d917e1ed86b212ae2128f3da8e4cc
+  image: ghcr.io/bidulelabs/athlete-panel:v0.10.0@sha256:36374231196c7734f946702a787203faa92d7fc02910bb3d8177d23ffe9339a0
   restart: unless-stopped
   user: "10010:10010"
   # Nothing is written outside /tmp, the Next.js cache and the backup directory.
